@@ -66,7 +66,7 @@ function Navigation() {
         {isLoading ? 'Cargando...' : 'Iniciar progreso'}
       </button>
       <p style={styles.disclaimerText}>
-          <em>Disclaimer: </em>Este sitio web será eliminado en <strong>tres días</strong>. Si no se
+          <em>Disclaimer: </em>Este sitio web será eliminado el día<strong> lunes 7 de diciembre del 2026 a las 12:00hrs</strong>. Si no se
           obtiene respuesta, se tomará como un <strong>no</strong> y no se
           volverá a abordar el tema.
         </p>

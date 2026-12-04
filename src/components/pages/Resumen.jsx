@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import PigeonHappy from '../../assets/pigeon_happy.jpg';
+import Imagen from '../../assets/pigens_love.jpg';
+
+
+const GUEST_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID_INVITADO;
 
 function Resumen() {
 
@@ -10,6 +14,14 @@ function Resumen() {
   const { state } = useLocation();
   const { date, time, activities = [], history = [] } = state || {};
   const hasSentEmail = useRef(false);
+
+  const hasSentOwnerEmail = useRef(false);
+  const [guestEmail, setGuestEmail] = useState('');
+  const [sendingGuestEmail, setSendingGuestEmail] = useState(false);
+  const [guestEmailSent, setGuestEmailSent] = useState(false);
+  const [guestEmailError, setGuestEmailError] = useState('');
+
+  
 
   console.log('State en Resumen:', state);
   
@@ -35,38 +47,10 @@ function Resumen() {
       })
       .join('\n');
 
-  useEffect(() => {
-    if (hasSentEmail.current || !date || !time) return;
-    hasSentEmail.current = true;
-
-    const activityNames = activities
-      .map((id) => ACTIVITIES_MAP[id]?.label)
-      .filter(Boolean)
-      .join(', ');
-
-    const templateParams = {
-      fecha: date,
-      hora: time,
-      actividades: activityNames || 'Ninguna seleccionada',
-      trazo: formatTrace(history) || 'Sin trazo registrado',
-      totalIntentos: history.length,
-      respuestaFinal: 'SÍ, aceptó la cita 💖',
-    };
-
-    emailjs
-      .send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        templateParams,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      )
-      .then(() => {
-        console.log('Correo enviado correctamente');
-      })
-      .catch((error) => {
-        console.error('Error al enviar el correo:', error);
-      });
-  }, [date, time, activities, history]);
+  const activityNames = activities
+    .map((id) => ACTIVITIES_MAP[id]?.label)
+    .filter(Boolean)
+    .join(', ');
 
   const prettyDate = date
     ? new Date(`${date}T${time}`).toLocaleString('es-MX', {
@@ -78,7 +62,102 @@ function Resumen() {
         minute: '2-digit',
       })
     : '';
-    
+
+  // Envía tu correo de notificación con el trazo completo
+  useEffect(() => {
+    if (hasSentOwnerEmail.current || !date || !time) return;
+    hasSentOwnerEmail.current = true;
+
+    const ownerTemplateParams = {
+      fecha: date,
+      hora: time,
+      fecha_formateada: prettyDate,
+      actividades: activityNames || 'Ninguna seleccionada',
+      trazo: formatTrace(history) || 'Sin trazo registrado',
+      totalIntentos: history.length,
+      respuesta: 'SÍ, aceptó la cita 💖',
+    };
+
+    emailjs
+      .send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        ownerTemplateParams,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      )
+      .then(() => {
+        console.log('Correo principal enviado correctamente');
+      })
+      .catch((error) => {
+        console.error('Error al enviar el correo principal:', error);
+      });
+  }, [date, time, activities, history, prettyDate, activityNames]);
+
+  // Envía el correo con los datos de la cita al correo que escriba
+  const handleSendGuestEmail = async (e) => {
+    e.preventDefault();
+    setGuestEmailError('');
+    const trimmedEmail = guestEmail.trim();
+
+
+   console.log('📧 guestEmail (estado):', guestEmail);
+  console.log('📧 trimmedEmail:', trimmedEmail);
+   console.log('📧 ¿incluye @?:', trimmedEmail.includes('@'));
+
+
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setGuestEmailError('Escribe un correo electrónico válido.');
+      return;
+    }
+
+    setSendingGuestEmail(true);
+
+     // Convertir la imagen local a Base64
+  const res = await fetch(Imagen);
+  const blob = await res.blob();
+  const base64Image = await new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  });
+
+
+    const guestTemplateParams = {
+      correo_invitado: trimmedEmail,
+      to_email: trimmedEmail,
+      fecha: date,
+      hora: time,
+      fecha_formateada: prettyDate,
+      actividades: activityNames || 'Ninguna seleccionada'
+    };
+
+    const attachments = [
+    {
+      name: 'pigens_love.jpg',
+      data: base64Image,
+      encoding: 'base64'
+    }
+  ];
+
+      // console.log('📤 guestTemplateParams:', guestTemplateParams);
+
+    try {
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        GUEST_TEMPLATE_ID,
+        guestTemplateParams,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+        {attachments}
+      );
+      setGuestEmailSent(true);
+    } catch (error) {
+      console.error('Error al enviar el correo de la cita:', error);
+      setGuestEmailError('No se pudo enviar el correo. Inténtalo de nuevo.');
+    } finally {
+      setSendingGuestEmail(false);
+    }
+  };
+
   return (
     <div style={styles.page}>
       <div style={styles.imageFrame}>
@@ -104,6 +183,51 @@ function Resumen() {
             );
           })}
         </ul>
+
+           {/* Formulario de invitado */}
+        <div style={styles.divider} />
+
+        <div style={styles.guestBox}>
+          <h2 style={styles.sectionTitle}>💌 Recibe los detalles</h2>
+          <p style={styles.guestHint}>
+            Déjame tu correo y te envío la fecha, hora y actividades.
+          </p>
+
+          {guestEmailSent ? (
+            <div style={styles.successBox}>
+              <span style={styles.successEmoji}>✅</span>
+              <span>¡Correo enviado! Revisa tu bandeja de entrada.</span>
+            </div>
+          ) : (
+            <form onSubmit={handleSendGuestEmail} style={styles.form}>
+              <input
+                id="guest-email"
+                type="email"
+                value={guestEmail}
+                onChange={(e) => setGuestEmail(e.target.value)}
+                placeholder="tu-correo@ejemplo.com"
+                disabled={sendingGuestEmail}
+                required
+                style={styles.input}
+              />
+              <button
+                type="submit"
+                disabled={sendingGuestEmail}
+                style={{
+                  ...styles.buttonGuest,
+                  ...(sendingGuestEmail ? styles.buttonDisabled : {}),
+                }}
+              >
+                {sendingGuestEmail ? 'Enviando…' : 'Enviar detalles a mi correo'}
+              </button>
+
+              {guestEmailError && (
+                <p style={styles.errorText}>{guestEmailError}</p>
+              )}
+            </form>
+          )}
+          </div>
+
       </div>
     </div>
   );
@@ -193,6 +317,80 @@ const styles = {
     cursor: 'pointer',
     boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
   },
+   // Formulario invitado
+   divider: {
+    height: '1px',
+    background: 'rgba(0,0,0,0.08)',
+    margin: '24px 0',
+  },
+  guestBox: {
+    textAlign: 'left',
+  },
+  guestHint: {
+    fontSize: 'clamp(0.85rem, 3vw, 0.95rem)',
+    color: '#666',
+    margin: '0 0 14px',
+    lineHeight: 1.4,
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+  },
+  input: {
+    padding: 'clamp(10px, 3vw, 12px) clamp(12px, 3vw, 14px)',
+    fontSize: '16px', // evita zoom en iOS
+    border: '2px solid #e0e0e0',
+    borderRadius: '12px',
+    outline: 'none',
+    fontFamily: 'inherit',
+    color: '#333',
+    backgroundColor: '#fff',
+    transition: 'border-color 0.2s ease',
+    width: '100%',
+    boxSizing: 'border-box',
+  },
+  buttonGuest: {
+    padding: 'clamp(11px, 3vw, 13px) clamp(18px, 5vw, 24px)',
+    fontSize: 'clamp(0.9rem, 3.5vw, 1rem)',
+    fontWeight: 'bold',
+    color: '#fff',
+    background: 'linear-gradient(90deg, #7e4069 0%, #b46eb8 100%)',
+    border: 'none',
+    borderRadius: '50px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 15px rgba(126, 64, 105, 0.3)',
+    transition: 'transform 0.15s ease, opacity 0.2s',
+    width: '100%',
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+    cursor: 'not-allowed',
+  },
+  errorText: {
+    color: '#c0392b',
+    fontSize: 'clamp(0.8rem, 3vw, 0.88rem)',
+    margin: 0,
+    fontWeight: '600',
+  },
+  successBox: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    padding: '14px 16px',
+    background: '#eafbe9',
+    border: '2px solid #64c26c',
+    borderRadius: '12px',
+    color: '#2e7d32',
+    fontWeight: '600',
+    fontSize: 'clamp(0.85rem, 3vw, 0.95rem)',
+    textAlign: 'left',
+  },
+  successEmoji: {
+    fontSize: '1.4rem',
+    flexShrink: 0,
+  },
+
 };
 
 export default Resumen;
