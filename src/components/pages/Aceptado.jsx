@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation  } from 'react-router-dom';
 import PigeonReady from '../../assets/pigeon_ready.jpg';
 
 function Aceptado() {
    const navigate = useNavigate();
-
+  const { state } = useLocation();
   // Estado para los inputs
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [error, setError] = useState('');
+  const { history = [] } = state || {};
 
   const handleConfirm = (e) => {
     e.preventDefault();
@@ -30,7 +31,7 @@ function Aceptado() {
 
     // Aquí puedes guardar los datos o navegar
     // Por ejemplo, pasarlos por state:
-     navigate('/actividades', { state: { date, time } });
+     navigate('/actividades', { state: { date, time, history} });
   };
 
   // Fecha mínima = hoy (para el input date)
@@ -87,20 +88,21 @@ function Aceptado() {
 
 const styles = {
   page: {
-    minHeight: '100vh',
+    minHeight: '100dvh',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     background: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
     fontFamily: 'system-ui, sans-serif',
-    padding: '20px',
+    padding: 'clamp(16px, 5vw, 24px)',
     textAlign: 'center',
-    gap: '20px',
+    gap: 'clamp(14px, 3vh, 22px)',
+    boxSizing: 'border-box',
   },
   imageFrame: {
-    width: '180px',
-    height: '180px',
+    width: 'clamp(120px, 35vw, 180px)',
+    height: 'clamp(120px, 35vw, 180px)',
     borderRadius: '50%',
     backgroundColor: '#fff',
     display: 'flex',
@@ -109,6 +111,7 @@ const styles = {
     boxShadow: '0 8px 25px rgba(0, 0, 0, 0.15)',
     border: '4px solid #fff',
     overflow: 'hidden',
+    flexShrink: 0,
   },
   image: {
     width: '100%',
@@ -117,26 +120,29 @@ const styles = {
     borderRadius: '50%',
   },
   title: {
-    fontSize: '2.2rem',
+    fontSize: 'clamp(1.5rem, 6vw, 2.2rem)',
     color: '#333',
     margin: 0,
+    lineHeight: 1.2,
   },
   subtitle: {
-    fontSize: '1.1rem',
+    fontSize: 'clamp(0.95rem, 3.5vw, 1.1rem)',
     color: '#555',
     margin: 0,
+    maxWidth: '420px',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '18px',
+    gap: 'clamp(14px, 3vw, 18px)',
     width: '100%',
     maxWidth: '360px',
     background: 'rgba(255, 255, 255, 0.7)',
-    padding: '28px',
+    padding: 'clamp(20px, 5vw, 28px)',
     borderRadius: '20px',
     boxShadow: '0 8px 25px rgba(0, 0, 0, 0.1)',
     backdropFilter: 'blur(6px)',
+    boxSizing: 'border-box',
   },
   field: {
     display: 'flex',
@@ -147,11 +153,11 @@ const styles = {
   label: {
     fontWeight: 'bold',
     color: '#444',
-    fontSize: '0.95rem',
+    fontSize: 'clamp(0.88rem, 3vw, 0.95rem)',
   },
   input: {
-    padding: '12px 14px',
-    fontSize: '1rem',
+    padding: 'clamp(10px, 3vw, 12px) clamp(12px, 3vw, 14px)',
+    fontSize: 'clamp(0.95rem, 3.5vw, 1rem)',
     border: '2px solid #e0e0e0',
     borderRadius: '12px',
     outline: 'none',
@@ -159,10 +165,13 @@ const styles = {
     color: '#333',
     backgroundColor: '#fff',
     transition: 'border-color 0.2s ease',
+    width: '100%',
+    boxSizing: 'border-box',
+    // evita zoom automático en iOS al enfocar (>=16px evita zoom; si es menor, se puede forzar con font-size)
   },
   error: {
     color: '#b65233',
-    fontSize: '0.9rem',
+    fontSize: 'clamp(0.82rem, 3vw, 0.9rem)',
     margin: 0,
     fontWeight: '600',
   },
@@ -174,8 +183,8 @@ const styles = {
     flexWrap: 'wrap',
   },
   buttonConfirm: {
-    padding: '12px 28px',
-    fontSize: '1rem',
+    padding: 'clamp(11px, 3vw, 12px) clamp(20px, 5vw, 28px)',
+    fontSize: 'clamp(0.92rem, 3.5vw, 1rem)',
     fontWeight: 'bold',
     color: '#fff',
     background: '#64c26c',
@@ -184,11 +193,12 @@ const styles = {
     cursor: 'pointer',
     boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
     transition: 'transform 0.15s ease',
-    flex: 1,
+    flex: '1 1 160px',
+    maxWidth: '100%',
   },
   buttonBack: {
-    padding: '12px 28px',
-    fontSize: '1rem',
+    padding: 'clamp(11px, 3vw, 12px) clamp(20px, 5vw, 28px)',
+    fontSize: 'clamp(0.92rem, 3.5vw, 1rem)',
     fontWeight: 'bold',
     color: '#fff',
     background: '#764ba2',
@@ -197,6 +207,8 @@ const styles = {
     cursor: 'pointer',
     boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
     transition: 'transform 0.15s ease',
+    flex: '1 1 120px',
+    maxWidth: '100%',
   },
 };
 

@@ -51,9 +51,10 @@ function Navigation() {
 
   return (
     <div style={styles.page}>
-      <h1 style={styles.title}> ❤️ Cargando propuesta romántica</h1>
+      <h1 style={styles.title}> ❤️ Se iniciará la carga de propuesta rómantica</h1>
+      <h1 style={styles.subtitle}>¿Estás lista?</h1>
       <ProgressBar progress={progress} />
-
+      <h5 style={styles.start}>Presiona el botón para comenzar</h5>
       <button
         onClick={handleStart}
         disabled={isLoading}
@@ -75,29 +76,45 @@ function Navigation() {
 
 const styles = {
   page: {
-    minHeight: '100dvh', // 👈 mejor que 100vh en móviles modernos
+    minHeight: '100dvh',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 'clamp(16px, 4vh, 30px)', // 👈 gap adaptable
+    gap: 'clamp(16px, 3vh, 28px)',
     background: 'linear-gradient(135deg, #ebecf0 0%, #b4549c 100%)',
     fontFamily: 'system-ui, sans-serif',
-    padding: 'clamp(16px, 4vw, 24px)', // 👈 padding adaptable
+    padding: 'clamp(20px, 5vw, 32px)',
     boxSizing: 'border-box',
-    width: '100%',
+    textAlign: 'center',
   },
   title: {
     color: '#f8f7f7',
-    fontSize: 'clamp(1.5rem, 6vw, 2rem)', // 👈 se achica en móvil
-    textShadow: '2px 2px 4px rgba(0,0,0,0.2)',
-    textAlign: 'center',
+    fontSize: 'clamp(1.3rem, 5vw, 1.9rem)',
     margin: 0,
-    lineHeight: 1.2,
+    textShadow: '2px 2px 6px rgba(0,0,0,0.35)',
+    lineHeight: 1.25,
+    maxWidth: '640px',
+  },
+  subtitle: {
+    color: '#f8f7f7',
+    fontSize: 'clamp(1.5rem, 6vw, 2.2rem)',
+    fontWeight: 'bold',
+    margin: 0,
+    textShadow: '2px 2px 6px rgba(0,0,0,0.35)',
+    letterSpacing: '0.5px',
+  },
+  start: {
+    color: '#f8f7f7',
+    fontSize: 'clamp(0.85rem, 3.5vw, 1rem)',
+    fontWeight: '500',
+    margin: 0,
+    opacity: 0.9,
+    letterSpacing: '0.3px',
   },
   button: {
-    marginTop: '20px',
-    padding: 'clamp(12px, 3vw, 16px) clamp(24px, 8vw, 36px)', // 👈 se achica en móvil
+    marginTop: '8px',
+    padding: 'clamp(12px, 3vw, 16px) clamp(28px, 8vw, 40px)',
     fontSize: 'clamp(1rem, 4vw, 1.1rem)',
     fontWeight: 'bold',
     color: '#f5f3f3',
@@ -105,23 +122,43 @@ const styles = {
     border: 'none',
     borderRadius: '50px',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-    transition: 'transform 0.2s, opacity 0.2s',
-    maxWidth: '320px', // 👈 evita que el botón sea gigante
-    width: '100%',      // 👈 ocupa el ancho disponible pero con tope
+    boxShadow: '0 4px 15px rgba(0,0,0,0.25)',
+    transition: 'transform 0.2s, opacity 0.2s, box-shadow 0.2s',
+    width: '100%',
+    maxWidth: '320px',
   },
   buttonDisabled: {
     opacity: 0.6,
     cursor: 'not-allowed',
   },
   disclaimerText: {
-    margin: 0,
-    fontSize: 'clamp(0.85rem, 3.5vw, 0.95rem)', // 👈 legible sin ser enorme
+    marginTop: 'clamp(16px, 4vh, 28px)',
+    maxWidth: '440px',
+    padding: 'clamp(12px, 3vw, 16px) clamp(16px, 4vw, 22px)',
+    background: 'rgba(255, 255, 255, 0.75)',
+    borderLeft: '4px solid #7e4069',
+    borderRadius: '10px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+    fontSize: 'clamp(0.82rem, 3.2vw, 0.95rem)',
     lineHeight: 1.5,
     color: '#444',
-    maxWidth: '420px',
-    textAlign: 'center',
+    textAlign: 'left',
   },
+  debug: {
+  marginTop: '12px',
+  padding: '12px',
+  background: 'rgba(0,0,0,0.75)',
+  color: '#9effa0',
+  fontSize: '0.7rem',
+  fontFamily: 'monospace',
+  borderRadius: '10px',
+  maxWidth: '520px',
+  width: '100%',
+  maxHeight: '200px',
+  overflow: 'auto',
+  textAlign: 'left',
+  whiteSpace: 'pre-wrap',
+},
 };
 
 export default Navigation

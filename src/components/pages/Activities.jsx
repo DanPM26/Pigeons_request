@@ -18,7 +18,7 @@ const ACTIVITIES = [
 function Activities() {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { date, time } = state || {};
+  const { date, time, history = [] } = state || {}; 
 
   const [selected, setSelected] = useState([]);
 
@@ -28,10 +28,10 @@ function Activities() {
     );
   };
 
-  const handleConfirm = () => {
+ const handleConfirm = () => {
     if (selected.length === 0) return;
     navigate('/resumen', {
-      state: { date, time, activities: selected },
+      state: { date, time, activities: selected, history }, // ✅ reenvía history
     });
   };
 

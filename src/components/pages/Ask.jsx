@@ -2,31 +2,82 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Pigeon from '../../assets/pigeon_smoking.jpeg'; // ajusta la ruta
 
+const STEPS = [
+  {
+    question: '¿Te gustaría salir conmigo?',
+    yesLabel: 'Sí 💖',
+    noLabel: 'No 😢',
+  },
+  {
+    question: '¿Segura? 🥺',
+    yesLabel: 'Hmmm... No, mejor sí salimos 💖',
+    noLabel: 'Sí. Estoy segura que no 😢',
+  },
+  {
+    question: '¿Segurísima? 😢',
+    yesLabel: 'No, ya lo pensé bien, ¡salgamos! 💖',
+    noLabel: 'Si, estoy segurisima 😢',
+  },
+  {
+    question: '¿Segurisisísima? 😭',
+    yesLabel: '¡O que la...ta bien, pues! Salgamos 💖',
+    noLabel: 'Estoy segurisisísima que no. Sorry 😭',
+  },
+];
+
 function Ask() {
   const navigate = useNavigate();
-
-  // 0 = pregunta inicial, 1 = "¿Segura?", 2 = "¿Segurísima?", 3 = "¿Segurisisísima?"
   const [step, setStep] = useState(0);
+  const [history, setHistory] = useState([]); // 👈 trazo de respuestas
 
-  // Mensajes según el paso
-  const questionText = [
-    '¿Te gustaría salir conmigo?',
-    '¿Segura? 🥺',
-    '¿Segurísima? 😢',
-    '¿Segurisisísima? 😭',
-  ][step];
+  const current = STEPS[step];
+  const isLastStep = step === STEPS.length - 1;
 
-  const handleNo = () => {
-    if (step < 3) {
-      setStep(step + 1);
-    } else {
-      // Cuarto "No" → nueva página
-      navigate('/rechazo');
-    }
+  // Registra una decisión en el historial
+const recordAnswer = (answer) => {
+  const entry = {
+    step,
+    question: current.question,
+    answer,
+    label: answer === 'yes' ? current.yesLabel : current.noLabel,
+    timestamp: new Date().toISOString(),
   };
+  const updatedHistory = [...history, entry];
+  console.log("updateHistory", updatedHistory);
+  setHistory(updatedHistory);
+  return updatedHistory;
+};
 
   const handleYes = () => {
-    navigate('/aceptado');
+  const entry = {
+    step,
+    question: current.question,
+    answer: 'yes',
+    label: current.yesLabel,
+    timestamp: new Date().toISOString(),
+  };
+  const updatedHistory = [...history, entry];
+  console.log("Updatedhistory en Ask del sí:", updatedHistory);
+  navigate('/aceptado', {
+    state: { history: updatedHistory }, // ✅ pasa history
+  });
+};
+
+  const handleNo = () => {
+    const updatedHistory = recordAnswer('no');
+
+    if (isLastStep) {
+      console.log("isLastStep", isLastStep);
+      navigate('/rechazo', {
+        state: {
+          history: updatedHistory,
+          intentos: step + 1,
+          rejectedAt: new Date().toISOString(),
+        },
+      });
+    } else {
+      setStep(step + 1);
+    }
   };
 
   return (
@@ -35,20 +86,20 @@ function Ask() {
         <img src={Pigeon} alt="Pichón" style={styles.image} />
       </div>
 
-      <h1 style={styles.title}>{questionText}</h1>
+      <h1 key={step} style={styles.title}>{current.question}</h1>
 
       <div style={styles.yesno}>
         <button style={styles.buttonYes} onClick={handleYes}>
-          Sí 💖
+          {current.yesLabel}
         </button>
         <button style={styles.buttonNo} onClick={handleNo}>
-          No 😢
+          {current.noLabel}
         </button>
       </div>
 
-      {/* Indicador de progreso de las preguntas (opcional) */}
+      {/* Indicador de progreso */}
       <div style={styles.dots}>
-        {[0, 1, 2, 3].map((i) => (
+        {STEPS.map((_, i) => (
           <span
             key={i}
             style={{

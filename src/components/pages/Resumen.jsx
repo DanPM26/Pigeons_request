@@ -6,30 +6,41 @@ import PigeonHappy from '../../assets/pigeon_happy.jpg';
 
 function Resumen() {
 
-const navigate = useNavigate();
+ const navigate = useNavigate();
   const { state } = useLocation();
-  const { date, time, activities = [] } = state || {};
-  const hasSentEmail = useRef(false); // Evita envíos duplicados en StrictMode
+  const { date, time, activities = [], history = [] } = state || {};
+  const hasSentEmail = useRef(false);
 
-const ACTIVITIES_MAP = {
-  pizza:     { label: 'Comida Italiana',      emoji: '🍕' },
-  mexa:      { label: 'Comida Mexicana',      emoji: '🌮' },
-  japonesa:  { label: 'Comida Japonesa',      emoji: '🍣' },
-  china:     { label: 'Comida China',         emoji: '🥡' },
-  cine:      { label: 'Cine',                 emoji: '🎬' },
-  museo:     { label: 'Museo',                emoji: '🏛️' },
-  picnic:    { label: 'Picnic',               emoji: '🍎' },
-  caminata:  { label: 'Caminata',             emoji: '🚶' },
-  cafeteria: { label: 'Visitar una cafetería', emoji: '☕' },
-};
+  console.log('State en Resumen:', state);
+  
+  const ACTIVITIES_MAP = {
+    pizza:     { label: 'Comida Italiana',      emoji: '🍕' },
+    mexa:      { label: 'Comida Mexicana',      emoji: '🌮' },
+    japonesa:  { label: 'Comida Japonesa',      emoji: '🍣' },
+    china:     { label: 'Comida China',         emoji: '🥡' },
+    cine:      { label: 'Cine',                 emoji: '🎬' },
+    museo:     { label: 'Museo',                emoji: '🏛️' },
+    picnic:    { label: 'Picnic',               emoji: '🍎' },
+    caminata:  { label: 'Caminata',             emoji: '🚶' },
+    cafeteria: { label: 'Visitar una cafetería', emoji: '☕' },
+  };
 
-useEffect(() => {
-    // Solo envía el correo una vez y si hay datos
+  // 📜 Convierte el historial a texto legible para el correo
+  const formatTrace = (hist) =>
+    hist
+      .map((h, i) => {
+        const emoji = h.answer === 'yes' ? '💖' : '💔';
+        const label = h.answer === 'yes' ? 'SÍ' : 'NO';
+        return `Paso ${i + 1} — "${h.question}" → ${emoji} ${label} ("${h.label}")`;
+      })
+      .join('\n');
+
+  useEffect(() => {
     if (hasSentEmail.current || !date || !time) return;
     hasSentEmail.current = true;
-    
+
     const activityNames = activities
-      .map(id => ACTIVITIES_MAP[id]?.label)
+      .map((id) => ACTIVITIES_MAP[id]?.label)
       .filter(Boolean)
       .join(', ');
 
@@ -37,24 +48,25 @@ useEffect(() => {
       fecha: date,
       hora: time,
       actividades: activityNames || 'Ninguna seleccionada',
-      // Puedes añadir un correo de destino fijo en la plantilla de EmailJS
+      trazo: formatTrace(history) || 'Sin trazo registrado',
+      totalIntentos: history.length,
+      respuestaFinal: 'SÍ, aceptó la cita 💖',
     };
 
-    emailjs.send(
-      import.meta.env.VITE_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      templateParams,
-      import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-    )
-    .then(() => {
-      console.log('Correo enviado correctamente');
-      hasSentEmail.current = true;
-    })
-    .catch((error) => {
-      console.error('Error al enviar el correo:', error);
-    });
-  }, [date, time, activities]);
-
+    emailjs
+      .send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        templateParams,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      )
+      .then(() => {
+        console.log('Correo enviado correctamente');
+      })
+      .catch((error) => {
+        console.error('Error al enviar el correo:', error);
+      });
+  }, [date, time, activities, history]);
 
   const prettyDate = date
     ? new Date(`${date}T${time}`).toLocaleString('es-MX', {
@@ -66,7 +78,7 @@ useEffect(() => {
         minute: '2-digit',
       })
     : '';
-
+    
   return (
     <div style={styles.page}>
       <div style={styles.imageFrame}>
